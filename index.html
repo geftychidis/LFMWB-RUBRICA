@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rubrica — LFMWB Contacts</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b0c10">
+  <style>
+    :root { --bg:#0b0c10; --card:#12141a; --muted:#9aa0a6; --txt:#e5e7eb; --border:#23262d; --accent:#3b82f6; --radius:14px; }
+    *{box-sizing:border-box} html,body{height:100%} html{-webkit-text-size-adjust:100%}
+    body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);
+      padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+    header{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg,#10131a,#0c0f15);position:sticky;top:0;z-index:10;}
+    h1{margin:0 0 4px;font-size:18px;font-weight:600}
+    .sub{margin:0;color:var(--muted);font-size:13px;line-height:1.25}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:0 0 0 1px rgba(255,255,255,0.02) inset}
+    form{display:grid;gap:12px}.f{display:grid;gap:6px}label{font-size:12px;color:var(--muted)}
+    input,select{height:48px;border-radius:12px;border:1px solid var(--border);background:#0f1218;color:var(--txt);padding:0 14px;font-size:16px;outline:none;-webkit-appearance:none;appearance:none}
+    .row{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:740px){.row{grid-template-columns:repeat(4,1fr)}}
+    .bar{display:none;align-items:center;justify-content:space-between;margin:16px 0 8px}.count{color:var(--muted);font-size:13px}
+    .nores{padding:18px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+    .countryTitle{margin:18px 0 8px;font-size:13px;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:12px}
+    thead th{position:sticky;top:0;z-index:1;text-align:left;font-size:12px;color:var(--muted);background:#0f1218;border-bottom:1px solid var(--border);padding:10px 12px}
+    tbody td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+    tbody tr:hover{background:rgba(255,255,255,0.03)} .pill{display:inline-block;font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:999px;background:#0f1218;color:var(--txt)}
+    mark{background:#fde047;color:#000;padding:0 2px;border-radius:3px}
+    @media(max-width:740px){thead{display:none}tbody td{display:grid;grid-template-columns:110px 1fr;gap:6px}
+      tbody td::before{color:var(--muted);font-size:12px}
+      tbody td:nth-child(1)::before{content:"#"} tbody td:nth-child(2)::before{content:"First name"} tbody td:nth-child(3)::before{content:"Last name"}
+      tbody td:nth-child(4)::before{content:"Country"} tbody td:nth-child(5)::before{content:"Organization"} tbody td:nth-child(6)::before{content:"Role"}
+      tbody td:nth-child(7)::before{content:"Email"} tbody td:nth-child(8)::before{content:"Phone"} tbody tr{border:1px solid var(--border);border-radius:12px;margin-bottom:10px;display:block;padding:10px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LFMWB Contacts Rubrica</h1>
+    <p class="sub">Type in any field (≥1 char) or pick a Role. Results update instantly.</p>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-label="Search form">
+      <form id="searchForm" autocomplete="off">
+        <div class="row">
+          <div class="f">
+            <label for="qName">First or Last name (≥1)</label>
+            <input id="qName" name="qName" type="text" placeholder="e.g., mar, nik, joh">
+          </div>
+          <div class="f">
+            <label for="qOrg">Organization (≥1)</label>
+            <input id="qOrg" name="qOrg" type="text" placeholder="e.g., ministry, farmahem, rfmc">
+          </div>
+          <div class="f">
+            <label for="qCountry">Country (≥1)</label>
+            <input id="qCountry" name="qCountry" type="text" placeholder="e.g., ser, alb, mac">
+          </div>
+          <div class="f">
+            <label for="qRole">Role</label>
+            <select id="qRole" name="qRole">
+              <option value="">All</option>
+              <option value="CPS">CPS</option>
+              <option value="CFP">CFP</option>
+              <option value="REA">REA</option>
+              <option value="RFMC">RFMC</option>
+              <option value="GFMC">GFMC</option>
+              <option value="Translator">Translator</option>
+              <option value="Backstopper">Backstopper</option>
+              <option value="CBO">CBO</option>
+              <option value="University">University</option>
+              <option value="Ministry">Ministry</option>
+              <option value="Public Enterprise">Public Enterprise</option>
+              <option value="Partner">Partner</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div class="bar" id="resultsBar">
+      <div class="count" id="count">0 results</div>
+      <div class="count">Sort: Country ↑, Last name ↑</div>
+    </div>
+    <section id="results"></section>
+  </main>
+
+  <script>
+    // ========= DATA (merged & updated) =========
+    // Fields: firstName, lastName, country, organization, role, email, phone, note (optional)
+    const DATA = [
+      // --- REA / Programme Management (North Macedonia) ---
+      { firstName:"Cvetan", lastName:"Nikolovski", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"cvetan.nikolovski@lfmwb.net", phone:"+389 2 2031 193", note:"Programme Team Leader (REA)" },
+      { firstName:"Marjana", lastName:"Shushlevska", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"marjana.suslevska@farmahem.mk", phone:"+389 2 2031 193" },
+      { firstName:"Marija", lastName:"Sterjovska", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"marija.sterjovska@lfmwb.net", phone:"+389 2 2031 193" },
+      { firstName:"Katerina", lastName:"Atanasovska", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"katerina.atanasovska@farmahem.mk", phone:"+389 2 2031 193" },
+      { firstName:"Simona", lastName:"Shosholceva", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"simona@farmahem.com.mk", phone:"+389 2 2031 193" },
+      { firstName:"Lidija", lastName:"Micevska", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"lidija@farmahem.com.mk", phone:"+389 2 2031 193" },
+      { firstName:"Jasminka", lastName:"Pashaliska Andonovska", country:"North Macedonia", organization:"Farmahem (REA)", role:"REA", email:"jasminka.andonovska@lfmwb.net", phone:"+389 2 2031 193" },
+
+      // --- CPS (all) ---
+      { firstName:"Arlinda", lastName:"Gashi", country:"Kosovo", organization:"CPS – Prishtina", role:"CPS", email:"arlinda.gashi@lfmwb.net", phone:"" },
+      { firstName:"Miroslav", lastName:"Rakita", country:"Bosnia and Herzegovina (RS)", organization:"CPS – Banja Luka", role:"CPS", email:"miroslav.rakita@lfmwb.net", phone:"" },
+      { firstName:"Kenan", lastName:"Solakovic", country:"Bosnia and Herzegovina (FBiH)", organization:"CPS – Sarajevo", role:"CPS", email:"kenan.solakovic@lfmwb.net", phone:"" },
+      { firstName:"Srdjan", lastName:"Sasic", country:"Montenegro", organization:"CPS – Podgorica", role:"CPS", email:"srdjan.sasic@lfmwb.net", phone:"" },
+      { firstName:"Bojan", lastName:"Mihajlovski", country:"North Macedonia", organization:"CPS – Skopje", role:"CPS", email:"bojan.mihajlovski@lfmwb.net", phone:"" },
+      { firstName:"Ana", lastName:"Stefanovic", country:"Serbia", organization:"CPS – Belgrade", role:"CPS", email:"ana.stefanovic@lfmwb.net", phone:"" },
+      { firstName:"Arjol", lastName:"Lila", country:"Albania", organization:"CPS – Tirana", role:"CPS", email:"arjol.lila@lfmwb.net", phone:"" },
+
+      // --- CFPs & Ministries (incl. enriched roles) ---
+      { firstName:"Ylli", lastName:"Hoxha", country:"Albania", organization:"Ministry of Tourism & Environment", role:"CFP", email:"ylli.hoxha@moe.gov.al", phone:"+355 4 223 3855; +355 674 663 298", note:"legacy contacts" },
+      { firstName:"Emir", lastName:"Caushević", country:"Bosnia and Herzegovina (FBiH)", organization:"Federal Ministry of Agriculture, Water Mgmt and Forestry", role:"CFP", email:"", phone:"" },
+      { firstName:"Ramo", lastName:"Dautbašić", country:"Bosnia and Herzegovina (FBiH)", organization:"Federal Civil Protection Service", role:"CFP", email:"", phone:"" },
+      { firstName:"Slavko", lastName:"Stupar", country:"Bosnia and Herzegovina (RS)", organization:"Ministry of Agriculture, Forestry and Water Mgmt (RS)", role:"CFP", email:"", phone:"" },
+      { firstName:"Saša", lastName:"Ljubojević", country:"Bosnia and Herzegovina (RS)", organization:"JP Šume Republike Srpske", role:"CFP", email:"", phone:"" },
+      { firstName:"Tahir", lastName:"Ahmeti", country:"Kosovo", organization:"Ministry of Agriculture, Forestry and Rural Development", role:"CFP", email:"", phone:"" },
+      { firstName:"Menderes", lastName:"Ibra", country:"Kosovo", organization:"Kosovo Forestry Agency", role:"CFP", email:"", phone:"" },
+      { firstName:"Milosav", lastName:"Anđelić", country:"Montenegro", organization:"Ministry of Agriculture and Rural Development", role:"CFP", email:"", phone:"" },
+      { firstName:"Srdjan", lastName:"Pejovic", country:"Montenegro", organization:"Ministry of Agriculture, Forestry and Water Management", role:"CFP", email:"kabinet@mpsv.gov.me", phone:"+382 20 482 109", note:"ministry PR/general" },
+      { firstName:"Jordan", lastName:"Zdravkovski", country:"North Macedonia", organization:"Ministry of Agriculture, Forestry and Water Economy", role:"CFP", email:"", phone:"" },
+      { firstName:"Vladimir", lastName:"Nikolić", country:"Serbia", organization:"Forest Directorate, Ministry of Agriculture, Forestry and Water Mgmt", role:"CFP", email:"", phone:"" },
+
+      // --- RFMC / GFMC / Universities / Backstoppers ---
+      { firstName:"Nikola", lastName:"Nikolov", country:"North Macedonia", organization:"Regional Fire Monitoring Center (RFMC)", role:"RFMC", email:"nnikolov@sf.ukim.edu.mk", phone:"+389 2 3135 022 ext.150; +389 70 335 795", note:"Head of RFMC" },
+      { firstName:"Jakob", lastName:"Kiprovski", country:"North Macedonia", organization:"RFMC", role:"RFMC", email:"", phone:"", note:"RFMC staff" },
+      { firstName:"Velian", lastName:"Jagev", country:"North Macedonia", organization:"RFMC", role:"RFMC", email:"", phone:"", note:"RFMC staff" },
+      { firstName:"Slobodan", lastName:"Milanović", country:"Serbia", organization:"Faculty of Forestry, University of Belgrade", role:"University", email:"", phone:"", note:"Head, Forest Fire Research Center" },
+      { firstName:"Johann Georg", lastName:"Goldammer", country:"Germany", organization:"Global Fire Monitoring Center (GFMC)", role:"GFMC", email:"johann.goldammer@fire.uni-freiburg.de", phone:"+49 761 808011" },
+      { firstName:"Jane", lastName:"Carter", country:"Switzerland", organization:"Helvetas Swiss Intercooperation", role:"Backstopper", email:"Jane.Carter@helvetas.org", phone:"" },
+      { firstName:"Nenad", lastName:"Celarevic", country:"Serbia", organization:"Helvetas Swiss Intercooperation", role:"Backstopper", email:"Nenad.Celarevic@helvetas.org", phone:"" },
+      { firstName:"Franziska", lastName:"Schmid", country:"Switzerland", organization:"KEK – CDC", role:"Backstopper", email:"schmid@kek.ch", phone:"+41 44 368 58 56" },
+
+      // --- CBOs / Local Partners from Stakeholder Mapping ---
+      { firstName:"Tatjana", lastName:"Milcevska", country:"North Macedonia", organization:'Public Enterprise "Pastures"', role:"Public Enterprise", email:"", phone:"", note:"contact details not publicly available – organization fallback" },
+      { firstName:"Stole", lastName:"Georgiev", country:"North Macedonia", organization:"LAG Plackovica", role:"CBO", email:"", phone:"", note:"contact details not publicly available – organization fallback" },
+      { firstName:"Peer Educators", lastName:"Network", country:"Kosovo", organization:"Peer Educators Network (CBO)", role:"CBO", email:"", phone:"", note:"contact details not publicly available – organization fallback" },
+      { firstName:"Biological Society", lastName:'"Dr. Sava Petrović"', country:"Serbia", organization:'Biological Society "Dr. Sava Petrović" (Niš)', role:"CBO", email:"", phone:"", note:"contact details not publicly available – organization fallback" },
+      { firstName:"Association", lastName:"C.E.Z.A.R.", country:"Bosnia and Herzegovina (RS)", organization:'Association "C.E.Z.A.R." (Srbac)', role:"CBO", email:"", phone:"", note:"contact details not publicly available – organization fallback" },
+      { firstName:"FEA", lastName:"(NGO)", country:"Bosnia and Herzegovina", organization:"Forestry and Environmental Action (FEA)", role:"CBO", email:"", phone:"", note:"contact details not publicly available – organization fallback" },
+
+      // --- Translators ---
+      { firstName:"Benjamin", lastName:"Sarhatlić", country:"Bosnia and Herzegovina", organization:"AGENCIJA PREVOD – MENADŽMENT", role:"Translator", email:"info@agencijaprevod.ba", phone:"+387 33 846 250; +387 61 393 777" },
+      { firstName:"Edmond", lastName:"Gjonbalaj", country:"Kosovo", organization:"Independent interpreter", role:"Translator", email:"edmondgjonbalaj@gmail.com", phone:"" }
+    ];
+
+    // ========= helpers =========
+    const norm = s => (s || "").toString().normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase();
+    const escapeHtml = s => (s??"").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const MIN = 1;
+
+    // de-duplicate by first|last|country
+    (function dedupe(){
+      const seen = new Set(), out = [];
+      for(const r of DATA){
+        const k = `${norm(r.firstName)}|${norm(r.lastName)}|${norm(r.country)}`;
+        if(!seen.has(k)){ seen.add(k); out.push(r); }
+      }
+      DATA.length = 0; DATA.push(...out);
+    })();
+
+    // pre-sort: Country ↑, Last name ↑
+    DATA.sort((a,b)=>{
+      const c = norm(a.country).localeCompare(norm(b.country));
+      if(c!==0) return c;
+      return norm(a.lastName).localeCompare(norm(b.lastName));
+    });
+
+    // ========= UI wiring =========
+    const qName = document.getElementById("qName");
+    const qOrg = document.getElementById("qOrg");
+    const qCountry = document.getElementById("qCountry");
+    const qRole = document.getElementById("qRole");
+    const resultsEl = document.getElementById("results");
+    const countEl = document.getElementById("count");
+    const barEl = document.getElementById("resultsBar");
+
+    function hasQuery(){
+      return qName.value.trim().length>=MIN ||
+             qOrg.value.trim().length>=MIN ||
+             qCountry.value.trim().length>=MIN ||
+             qRole.value.trim().length>0;
+    }
+    function highlight(text, query){
+      const t = text ?? ""; const q = query?.trim() ?? "";
+      if(!q || q.length<MIN) return escapeHtml(t);
+      const i = norm(t).indexOf(norm(q));
+      if(i===-1) return escapeHtml(t);
+      const end = i + q.length;
+      return escapeHtml(t.slice(0,i)) + "<mark>" + escapeHtml(t.slice(i,end)) + "</mark>" + escapeHtml(t.slice(end));
+    }
+    function filter(){
+      if(!hasQuery()){ barEl.style.display = "none"; resultsEl.innerHTML = ""; return; }
+      const qn = norm(qName.value.trim());
+      const qo = norm(qOrg.value.trim());
+      const qc = norm(qCountry.value.trim());
+      let role = qRole.value;
+      if(role === "CPF") role = "CFP"; // common slip
+
+      const rows = DATA.filter(r=>{
+        let okName = true; if(qn.length>=MIN) okName = norm(r.firstName).startsWith(qn) || norm(r.lastName).startsWith(qn);
+        let okOrg = true; if(qo.length>=MIN) okOrg = norm(r.organization).includes(qo);
+        let okCountry = true; if(qc.length>=MIN) okCountry = norm(r.country).includes(qc);
+        let okRole = true; if(role) okRole = norm(r.role) === norm(role);
+        return okName && okOrg && okCountry && okRole;
+      });
+      render(rows);
+    }
+    function render(rows){
+      barEl.style.display = "flex";
+      countEl.textContent = `${rows.length} ${rows.length===1?"result":"results"}`;
+      if(!rows.length){ resultsEl.innerHTML = `<div class="nores">No results. Adjust your filters and try again.</div>`; return; }
+
+      const groups = {};
+      for(const r of rows) (groups[r.country] ??= []).push(r);
+
+      let html = "";
+      const countries = Object.keys(groups).sort((a,b)=>norm(a).localeCompare(norm(b)));
+      for(const country of countries){
+        const list = groups[country].slice().sort((a,b)=>norm(a.lastName).localeCompare(norm(b.lastName)));
+        html += `
+          <div class="countryTitle">${escapeHtml(country)} • ${list.length} ${list.length===1?"entry":"entries"}</div>
+          <div style="overflow-x:auto">
+            <table role="table" aria-label="Results ${escapeHtml(country)}">
+              <thead><tr>
+                <th>#</th><th>First</th><th>Last</th><th>Country</th><th>Organization</th><th>Role</th><th>Email</th><th>Phone</th>
+              </tr></thead>
+              <tbody>
+                ${list.map((r,i)=>`
+                  <tr title="${escapeHtml(r.note||'')}">
+                    <td>${i+1}</td>
+                    <td>${highlight(r.firstName, qName.value)}</td>
+                    <td>${highlight(r.lastName, qName.value)}</td>
+                    <td>${highlight(r.country, qCountry.value)}</td>
+                    <td>${highlight(r.organization, qOrg.value)}</td>
+                    <td><span class="pill">${escapeHtml(r.role)}</span></td>
+                    <td>${r.email ? `<a href="mailto:${escapeHtml(r.email)}">${escapeHtml(r.email)}</a>` : ""}</td>
+                    <td>${escapeHtml(r.phone||"")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      resultsEl.innerHTML = html;
+    }
+
+    // live filtering with small debounce
+    let t; function scheduleFilter(){ clearTimeout(t); t = setTimeout(filter, 120); }
+    [qName,qOrg,qCountry,qRole].forEach(el=>{
+      el.addEventListener("input", scheduleFilter);
+      el.addEventListener("keydown", ev=>{ if(ev.key==="Enter"){ ev.preventDefault(); } });
+    });
+    render([]);
+  </script>
+</body>
+</html>
